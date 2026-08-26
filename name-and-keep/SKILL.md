@@ -59,10 +59,17 @@ The dated, incident-anchored rationale matters more than it looks. An entry just
 - Don't use a tool-driven question (e.g. a multiple-choice prompt) for the accept/reject/discuss choice. Ask it in plain text.
 - Don't write the entry without its rationale.
 
+## Most entries are topical, not additions to a glossary
+
+It's easy to assume this protocol is always adding a row to some running list of named things — it usually isn't. Most captured entries are a specific rule, decision, or convention, and they belong wherever they're topically relevant in the doc: a rule about editing a particular kind of file belongs in the section about editing that kind of file, not in a central index.
+
+A small glossary of *process vocabulary* — short phrases reused as shorthand across many unrelated future conversations, like "name it and keep it" itself — is a different, narrower thing. Some projects keep one (this skill's own source project keeps a "Collaboration idioms" table for exactly this). That table isn't where a regular captured entry goes just because it went through this protocol; it's reserved for the rare case where what's being captured *is itself* a new piece of shorthand vocabulary, not a topical rule. When in doubt: if the thing being named will get referenced by that name across many different topics later, it's glossary material; if it only matters in the one place it applies, it's topical.
+
 ## Adapting to a new project
 
 The mechanics above are project-agnostic; only the *location* — the question raised in "Propose phrasing and location," under "When the user says it" — needs to be filled in for wherever this is deployed:
 
-- If the project has a root instructions file (CLAUDE.md, AGENTS.md, a README "conventions" section), that's usually the default home for a captured entry.
+- If the project has a root instructions file (CLAUDE.md, AGENTS.md, a README "conventions" section), that's usually the default home for a captured entry, placed topically per the section above.
 - If what's being captured is specific to one skill's domain rather than the whole project, it can live in that skill's own file instead.
 - If neither exists yet, ask the user where they'd like a persistent-conventions doc to live before writing anything — don't invent the structure unprompted.
+- If what's being captured is process vocabulary rather than a topical rule (see above), check whether the project already keeps a glossary/idioms table for that purpose before creating one unprompted.
