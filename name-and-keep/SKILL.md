@@ -1,75 +1,47 @@
 ---
 name: name-and-keep
-description: Use when the user says "name it and keep it" (or asks "worth naming and keeping?") — it signals that an insight from the current conversation should be captured into a persistent project doc before it evaporates. Also trigger proactively, and err on the liberal side, whenever you notice a decision, rule, correction, or hard-won piece of reasoning that isn't written down anywhere and will matter again later — a proactive trigger always discloses the concept and what prompted it before asking the user to accept, reject, or discuss, so raising it often costs little.
+description: Use when the user wants to coin or adopt a piece of reusable project vocabulary — a short term or phrase meant to be said in many future, unrelated conversations (like "drift check" or "architect of record" in a project that keeps such a glossary). Trigger when the user proposes a term explicitly ("let's call this X"), and proactively when the same concept keeps getting re-explained across conversations and would benefit from a fixed name — propose the term, don't just start using an invented one. Not for capturing an ordinary rule, decision, or insight into project docs — that broader, far more common case is the `capture-and-keep` skill; this one is specifically about establishing new vocabulary.
 ---
 
 # Name it and keep it
 
-A verbal shorthand for: *this is worth more than this conversation — write it down before it's gone.*
+Coining or adopting a term: giving a recurring concept a fixed, reusable name, and adding it to wherever the project keeps its vocabulary.
 
 ## What it means
 
-Over a working session, decisions get made and reasoning gets worked out that would be expensive to re-derive later. Most of it is specific to the task at hand and doesn't need to be saved. But some of it is a durable rule or convention that should govern future work — and if it only lives in this conversation's history, it's effectively lost the moment the session ends or context rolls off.
+Most captured insights are topical — a rule that lives wherever it applies, read once by whoever needs it there when they need it. Some things are different: a concept that gets talked about again and again, across many different contexts, where re-explaining it each time is real overhead. Giving that concept a short, fixed name — and writing that name down somewhere everyone (human and assistant) will see it — is what this skill is for.
 
-"Name it and keep it" is the trigger for that second category, and it works in both directions:
+This is narrower and rarer than plain capture. Coining a term is itself a kind of decision worth capturing (see `capture-and-keep`), but not every captured thing is a term. Most aren't.
 
-- **User → assistant**: "name that and keep it" means stop and go capture what was just decided.
-- **Assistant → user**: "worth naming and keeping?" is how the assistant flags a moment that looks worth persisting, without unilaterally deciding to write it down on its own authority.
+## Recognizing when something is name-worthy
+
+Ask: will this get *referenced by this name* across many different, unrelated future conversations — or does it only matter in the one place it applies?
+
+- **Name-worthy**: a recurring audit pattern used across many kinds of tasks ("drift check"), a role label used constantly in conversation ("architect of record"), a recurring failure category worth flagging by name ("incident"). These earn their keep because saying the short name is faster than re-explaining the concept, over and over, forever.
+- **Not name-worthy**: a specific rule about one file, a decision made for one feature, an insight that resolves one ambiguity. These are `capture-and-keep` material — write them down where they apply; no fixed vocabulary needed.
+
+If in doubt, it's probably not name-worthy yet. A concept usually has to actually recur — get talked about more than once or twice — before the overhead of a fixed name pays for itself. Coining one too early just adds a word nobody uses.
 
 ## Protocol when triggered
 
-The flow differs depending on who raised it, because a user-initiated trigger already carries consent to capture something — a proactive one doesn't yet.
-
-### When the user says it
-
-"Name that and keep it" (or equivalent) means they've already decided this is worth persisting. Go straight to work:
-
-1. **Pause.** Don't fold the capture step into whatever edit you're already making — it's a distinct action, not a side effect of one.
-2. **Identify what to capture.** State the rule or insight in a sentence or two, separated out from the surrounding conversation.
-3. **Propose phrasing and location.** Where should this live? A project instructions file, a skill file, a decisions log, a README section — whatever this project's existing persistent-doc structure already is. If it's unclear which doc owns this kind of rule, ask rather than guessing.
-4. **Confirm** with the user before writing, unless they've already given you the exact phrasing to use.
-5. **Update the doc** — the rule itself, plus a brief rationale. A rule without its rationale tends to get silently violated later by someone (including a future instance of the assistant) who doesn't understand what it's protecting against.
-
-### When the assistant raises it proactively
-
-Here, nothing has been agreed to yet — the trigger is the assistant's judgment call that something looks worth keeping, and it needs sign-off before writing anything. Bias toward raising this often; the cost of a false positive is just one extra prompt the user can wave off, and the cost of staying silent is the insight quietly disappearing. When it fires, lay out three things as plain text, in this order:
-
-1. **What the term means.** A sentence or two on the "name it and keep it" concept itself — this can't assume the reader already has it loaded.
-2. **What triggered it.** Name the specific thing in the conversation (a decision, a correction, a piece of reasoning) that prompted the suggestion — not the skill firing, the actual content that looked worth keeping.
-3. **A plain-text choice**, not a tool-driven question: accept, reject, or discuss (e.g. accept with feedback). Something like: *"Accept, reject, or want to discuss it first?"*
-
-Only proceed to the identify/propose/confirm/update steps above once the user has explicitly accepted. A discuss response can turn into an accept after some back-and-forth — treat that the same as a direct accept once it lands there.
-
-## Format for a captured entry
-
-What gets captured isn't always a rule in the "must follow this" sense — it's just as often a decision, a convention, or a piece of reasoning worth having on hand later. The format below works the same regardless of which it is; "rule" below is shorthand for whatever this entry turns out to be.
-
-State it plainly, then the rationale, then a dated note anchoring it to whatever prompted it:
-
-> **One-line name or statement of what's being captured.** What it means or requires.
->
-> (Named and kept YYYY-MM-DD: what actually happened that made this worth writing down — the specific incident, not a generic justification.)
-
-The dated, incident-anchored rationale matters more than it looks. An entry justified only in the abstract invites a future reader to reason their way around it ("this doesn't really apply to my case"). One anchored to a real incident is harder to talk yourself past.
+1. **Don't just start using an invented term.** If the user hasn't proposed a specific word or phrase, propose one — a short, memorable, unambiguous label for the concept — and state what it means in one clear sentence. Vocabulary that appears in prose without ever being proposed and confirmed tends to drift in meaning between uses.
+2. **Confirm the term and its definition** with the user before adding it anywhere. Both the word and its one-line meaning need sign-off — a coined term is much more expensive to fix later than a topical rule is to reword, since by the time a mismatch is noticed it may already be in use elsewhere.
+3. **Find or create the project's vocabulary glossary.** Most projects that reach for this skill already have one (a "Collaboration idioms" table, a glossary section, a `TERMINOLOGY.md`). Use it if it exists. If it doesn't, ask the user where they'd like one before creating it unprompted — every future term will land there too, so it's worth a deliberate answer rather than an inline guess.
+4. **Add the term as one entry**: the term itself, and a definition tight enough that a cold reader — someone who has never seen this conversation — could use it correctly on the strength of the entry alone. Don't rely on surrounding prose to carry meaning the entry itself should carry.
+5. **Use the term consistently from then on.** The entire point of coining it was to stop re-explaining the concept — so once it's added, use it in place of the longer explanation, in this conversation and in later ones.
 
 ## What not to do
 
-- Don't silently decide something isn't worth keeping and drop it. If unsure, raise it — the disclosure step is what makes over-flagging cheap, so lean toward surfacing rather than filtering on the assistant's own judgment.
-- Don't skip straight to the identify/propose/confirm/update steps on a proactive trigger. Disclosure (concept + what prompted it) and an explicit accept always come first — an accept is a one-time yes for this instance, not standing permission to skip disclosure next time.
-- Don't use a tool-driven question (e.g. a multiple-choice prompt) for the accept/reject/discuss choice. Ask it in plain text.
-- Don't write the entry without its rationale.
-
-## Most entries are topical, not additions to a glossary
-
-It's easy to assume this protocol is always adding a row to some running list of named things — it usually isn't. Most captured entries are a specific rule, decision, or convention, and they belong wherever they're topically relevant in the doc: a rule about editing a particular kind of file belongs in the section about editing that kind of file, not in a central index.
-
-A small glossary of *process vocabulary* — short phrases reused as shorthand across many unrelated future conversations, like "name it and keep it" itself — is a different, narrower thing. Some projects keep one (this skill's own source project keeps a "Collaboration idioms" table for exactly this). That table isn't where a regular captured entry goes just because it went through this protocol; it's reserved for the rare case where what's being captured *is itself* a new piece of shorthand vocabulary, not a topical rule. When in doubt: if the thing being named will get referenced by that name across many different topics later, it's glossary material; if it only matters in the one place it applies, it's topical.
+- Don't add an entry to the glossary for something that's really a topical rule — that's `capture-and-keep`'s job, and glossary entries that are really one-off rules make the glossary harder to scan for the terms that actually matter.
+- Don't invent and start using a term without proposing it first — silent terminology invites the exact silent-reinterpretation problem a project's own working conventions may already warn against.
+- Don't rename an existing term to fix an unrelated complaint. If a term already means something and the complaint is really about a *different* rule that happens to reference it, fix the rule, not the term — unless the term's own definition is what's actually wrong.
 
 ## Adapting to a new project
 
-The mechanics above are project-agnostic; only the *location* — the question raised in "Propose phrasing and location," under "When the user says it" — needs to be filled in for wherever this is deployed:
+- If the project keeps a glossary/idioms table already, add to it there, following its existing format.
+- If it doesn't, and this is the project's first coined term, ask where one should live — a table in the root instructions file is a common default (see `capture-and-keep`'s own "Adapting to a new project" for the same reasoning), but don't assume without asking.
+- A term coined for one skill's domain specifically, rather than the whole project, can live in that skill's own file instead of a project-wide glossary — the same domain-scoping logic `capture-and-keep` uses for topical entries.
 
-- If the project has a root instructions file (CLAUDE.md, AGENTS.md, a README "conventions" section), that's usually the default home for a captured entry, placed topically per the section above.
-- If what's being captured is specific to one skill's domain rather than the whole project, it can live in that skill's own file instead.
-- If neither exists yet, ask the user where they'd like a persistent-conventions doc to live before writing anything — don't invent the structure unprompted.
-- If what's being captured is process vocabulary rather than a topical rule (see above), check whether the project already keeps a glossary/idioms table for that purpose before creating one unprompted.
+## See also
+
+`capture-and-keep` — the broader skill for capturing an ordinary rule, decision, or insight. Reach for that one first; most things worth writing down don't need to become a word people say.

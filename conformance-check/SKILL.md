@@ -34,7 +34,7 @@ Expect a mix of all three across one person's or one team's actual work — a re
 
 Don't fall back to reading the code and treating it as a substitute — that quietly changes the question being answered, from "did the process follow the rules" to "does the result look fine," which is a different and weaker check. Say plainly that no adequate record exists for this task, and stop the check there.
 
-But treat the gap itself as a finding, not just a dead end: the absence of a usable record is exactly the kind of working-model decision [name-and-keep](../name-and-keep/SKILL.md) exists to surface. If this looks like a one-off (this particular task just wasn't logged), note it and move on. If it looks like a pattern — this keeps being the reason conformance checks can't run — that's worth a "worth naming and keeping?" of its own: not inventing a record-keeping system unprompted, but naming the gap and asking whether it's worth deciding on one now.
+But treat the gap itself as a finding, not just a dead end: the absence of a usable record is exactly the kind of working-model decision [capture-and-keep](../capture-and-keep/SKILL.md) exists to surface. If this looks like a one-off (this particular task just wasn't logged), note it and move on. If it looks like a pattern — this keeps being the reason conformance checks can't run — that's worth a "worth capturing and keeping?" of its own: not inventing a record-keeping system unprompted, but naming the gap and asking whether it's worth deciding on one now.
 
 ## Incidents
 
