@@ -50,9 +50,13 @@ State it plainly, then the rationale, then a dated note anchoring it to whatever
 
 > **One-line name or statement of what's being captured.** What it means or requires.
 >
-> (Captured and kept YYYY-MM-DD: what actually happened that made this worth writing down — the specific incident, not a generic justification.)
+> (Captured and kept YYYY-MM-DD: what actually happened that made this worth writing down — the specific incident, not a generic justification. Full trail in <path>, if the project keeps one.)
 
 The dated, incident-anchored rationale matters more than it looks. An entry justified only in the abstract invites a future reader to reason their way around it ("this doesn't really apply to my case"). One anchored to a real incident is harder to talk yourself past.
+
+**The pointer is additive, never a replacement.** If the project keeps a session-log (or equivalent audit-trail) convention and one exists for the task that produced this entry, append a path to it — cheap, and it gives a reader who wants the full reasoning somewhere to go. But the inline rationale has to stand on its own regardless: it's what's actually in front of a reader at the moment they're deciding whether to follow the rule, and a log usually isn't loaded automatically the way this doc is. A pointer with nothing behind it in the doc itself just relocates the justification somewhere less likely to be read — don't let the presence of a link excuse shrinking the inline version down to one.
+
+Only point at a log that actually exists and actually documents this entry. Don't create one to satisfy this format, and don't guess at a path — if unsure which log (or whether one) covers this incident, ask, or leave the pointer off.
 
 ## What not to do
 
