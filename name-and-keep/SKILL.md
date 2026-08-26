@@ -42,13 +42,15 @@ Only proceed to the identify/propose/confirm/update steps above once the user ha
 
 ## Format for a captured entry
 
-State the rule plainly, then the rationale, then a dated note anchoring it to whatever prompted it:
+What gets captured isn't always a rule in the "must follow this" sense — it's just as often a decision, a convention, or a piece of reasoning worth having on hand later. The format below works the same regardless of which it is; "rule" below is shorthand for whatever this entry turns out to be.
 
-> **Rule name or one-line statement.** What it requires.
+State it plainly, then the rationale, then a dated note anchoring it to whatever prompted it:
+
+> **One-line name or statement of what's being captured.** What it means or requires.
 >
 > (Named and kept YYYY-MM-DD: what actually happened that made this worth writing down — the specific incident, not a generic justification.)
 
-The dated, incident-anchored rationale matters more than it looks. A rule justified only in the abstract invites a future editor to reason their way around it ("this doesn't really apply to my case"). A rule anchored to a real incident is harder to talk yourself past.
+The dated, incident-anchored rationale matters more than it looks. An entry justified only in the abstract invites a future reader to reason their way around it ("this doesn't really apply to my case"). One anchored to a real incident is harder to talk yourself past.
 
 ## What not to do
 
@@ -59,8 +61,8 @@ The dated, incident-anchored rationale matters more than it looks. A rule justif
 
 ## Adapting to a new project
 
-The mechanics above are project-agnostic; only the *location* in step 3 needs to be filled in for wherever this is deployed:
+The mechanics above are project-agnostic; only the *location* — the question raised in "Propose phrasing and location," under "When the user says it" — needs to be filled in for wherever this is deployed:
 
-- If the project has a root instructions file (CLAUDE.md, AGENTS.md, a README "conventions" section), that's usually the default home for a captured rule.
-- If the rule is specific to one skill's domain rather than the whole project, it can live in that skill's own file instead.
+- If the project has a root instructions file (CLAUDE.md, AGENTS.md, a README "conventions" section), that's usually the default home for a captured entry.
+- If what's being captured is specific to one skill's domain rather than the whole project, it can live in that skill's own file instead.
 - If neither exists yet, ask the user where they'd like a persistent-conventions doc to live before writing anything — don't invent the structure unprompted.
