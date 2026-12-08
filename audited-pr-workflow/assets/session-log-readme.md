@@ -64,6 +64,8 @@ This isn't usually needed: the PR is open from right after the branch's first pu
 
 ## Template
 
+Why the header has `Loaded at start` and Kickoff is required: in the repo this came from, logs thinned out over time. Kickoff went from present in 97% of logs in one month to 32% within three months, and with it any statement of what was read first. Sampling the transcripts behind those logs found tasks that never loaded their skill and said nothing, and a log that cited a skill the session had only searched, never loaded. One header line makes both visible.
+
 ```markdown
 # <Task name>
 
@@ -71,29 +73,37 @@ This isn't usually needed: the PR is open from right after the branch's first pu
 **Branch:** <branch>
 **Files touched:** <paths>
 **PR:** <bare URL, or the literal placeholder `PR-PENDING` if none exists yet — resolved to a real URL before this file's final commit; see "Getting the PR field right" above>
+**Loaded at start:** <every skill actually invoked and instruction file actually read before work began, or `none`>
 
 ## Task as received
 What was asked, in {ARCHITECT_OF_RECORD}'s framing. Note anything ambiguous and how it was read.
 
 ## Kickoff
-Did it start cleanly? What was read first, and why that order?
+Required, two or three lines. Starting state (branch, anything already open or half-done), and what was read first and why that order.
 
 ## Steps
 Numbered. What was done, and the reasoning at each decision point — including
 options considered and dropped.
 
 ## Rules in play
+Name the file or skill each rule comes from, and cover every source listed in
+`Loaded at start`. A rule cited from a source that was never loaded is a finding.
 | Rule | Source | How it was applied |
 |---|---|---|
 
 ## Deviations
 Every departure from the working model, or an explicit "none" — never silence.
+Any source counts: the project's instructions file, a skill, a hook, a user instruction.
 | # | Rule | What happened | Why it got past | Outcome |
 |---|---|---|---|---|
 
+If the rule did not fit the case, say so in Outcome and what it should say instead.
+That line is how a rule's author finds out it needs changing.
+
 ## Unverified
 What is being reported as done that was not actually confirmed, and what
-confirming it would take.
+confirming it would take. Specific to this change only: leave out caveats that
+apply to every task in the project, and write `None` when that is true.
 
 ## Observations
 Things noticed that weren't part of the ask — architectural drift, latent
