@@ -1,63 +1,47 @@
 #!/usr/bin/env bash
-# PreToolUse hook for the repo's merge-PR tool — blocks merging a PR whose
-# branch never added a session log, or whose session log still carries the
-# mandatory PR-PENDING placeholder (docs/session-logs/README.md -> "Getting
-# the PR field right") instead of this PR's real URL.
+# PreToolUse hook on a PR merge — `gh api -X PUT repos/O/R/pulls/N/merge`
+# through Bash, or the GitHub MCP tool mcp__github__merge_pull_request — that
+# blocks the merge when the branch never added a session log, or when its log
+# still carries the PR-PENDING placeholder (docs/session-logs/README.md ->
+# "Getting the PR field right") instead of this PR's real URL.
 #
 # Ported from hzellers/neocompanion (2026-08-26), where a prose-only "every
-# task gets a log file" rule was found to have been skipped on 4 merged PRs
-# since it took effect, spanning both trivial and substantial work. A hard
-# gate is earned by evidence an advisory gets reasoned past, not assumed up
-# front — that was the evidence.
+# task gets a log file" rule had been skipped on 4 merged PRs, spanning
+# trivial and substantial work. A hard gate is earned by evidence an advisory
+# gets reasoned past; that was the evidence. Gates at merge, not push: a push
+# hook can't tell a first push from a final one, and merge is already the
+# point of no return. No override: the fix is always to add the log.
 #
-# Gates at merge, not push: a push-time hook can't verify a PR exists yet or
-# read anything back from one (no GitHub API access at that point). Merge is
-# already the point of no return for everything else about a PR, so it's the
-# natural place to check this too.
-#
-# No override: the fix is always to add the log, not to reason about whether
-# this task needed one.
-#
-# Reads owner/repo from .claude/pr-workflow.json (see this skill's SKILL.md
-# "Installing" step 2) rather than a hardcoded identity, so the same script
-# works unmodified across repos. The merge tool call carries owner/repo
-# directly — check that against the config before doing anything else,
-# since git rev-parse --show-toplevel resolves against the shell's current
-# directory, which has nothing to do with which repo the call actually
-# targets in a multi-repo session.
-#
-# TOOL_NAME below must be set to match the adopting repo's actual merge-PR
-# tool name (e.g. mcp__github__merge_pull_request) at install time.
+# Register it twice in .claude/settings.json: PreToolUse matcher "Bash", and
+# PreToolUse matcher "mcp__github__merge_pull_request".
 set -u
 
-TOOL_NAME="${PR_WORKFLOW_MERGE_TOOL:-mcp__github__merge_pull_request}"
-PR_NUMBER_FIELD="${PR_WORKFLOW_PR_NUMBER_FIELD:-pullNumber}"
+# shellcheck source=lib-pr-workflow.sh
+. "$(dirname "$0")/lib-pr-workflow.sh"
+prw_load_config || exit 0
 
 INPUT=$(cat)
 TOOL=$(printf '%s' "$INPUT" | jq -r '.tool_name // ""')
-[ "$TOOL" = "$TOOL_NAME" ] || exit 0
 
-REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-CONFIG="$REPO_ROOT/.claude/pr-workflow.json"
-[ -f "$CONFIG" ] || exit 0
-CFG_OWNER=$(jq -r '.owner // ""' "$CONFIG")
-CFG_REPO=$(jq -r '.repo // ""' "$CONFIG")
+case "$TOOL" in
+  mcp__github__merge_pull_request)
+    OWNER=$(printf '%s' "$INPUT" | jq -r '.tool_input.owner // ""')
+    REPO=$(printf '%s' "$INPUT" | jq -r '.tool_input.repo // ""')
+    [ "$OWNER" = "$PRW_OWNER" ] && [ "$REPO" = "$PRW_REPO" ] || exit 0
+    PR_NUMBER=$(printf '%s' "$INPUT" | jq -r '.tool_input.pullNumber // ""')
+    ;;
+  Bash)
+    gh_pr_classify "$(printf '%s' "$INPUT" | jq -r '.tool_input.command // ""')"
+    [ "$GH_MERGE" = "1" ] || exit 0
+    PR_NUMBER="${GH_PR:-?}"
+    ;;
+  *) exit 0 ;;
+esac
 
-OWNER=$(printf '%s' "$INPUT" | jq -r '.tool_input.owner // ""')
-REPO=$(printf '%s' "$INPUT" | jq -r '.tool_input.repo // ""')
-[ "$OWNER" = "$CFG_OWNER" ] && [ "$REPO" = "$CFG_REPO" ] || exit 0
+# Fail open on network trouble: a convention, not a lock.
+git -C "$PRW_ROOT" fetch origin "$PRW_BASE" --quiet 2>/dev/null || exit 0
 
-PR_NUMBER=$(printf '%s' "$INPUT" | jq -r --arg f "$PR_NUMBER_FIELD" '.tool_input[$f] // ""')
-
-# Fail open on network/infra trouble — this hook enforces a convention, it
-# shouldn't turn a flaky fetch into a stuck session.
-DEFAULT_BRANCH=$(git -C "$REPO_ROOT" symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@')
-DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
-if ! git -C "$REPO_ROOT" fetch origin "$DEFAULT_BRANCH" --quiet 2>/dev/null; then
-  exit 0
-fi
-
-CHANGED=$(git -C "$REPO_ROOT" diff --name-only "origin/$DEFAULT_BRANCH...HEAD" -- 'docs/session-logs/*.md' 2>/dev/null)
+CHANGED=$(git -C "$PRW_ROOT" diff --name-only "origin/$PRW_BASE...HEAD" -- 'docs/session-logs/*.md' 2>/dev/null)
 
 if [ -z "$CHANGED" ]; then
   jq -n --arg pr "$PR_NUMBER" '{
@@ -73,17 +57,19 @@ fi
 PLACEHOLDER_FILES=""
 while IFS= read -r rel; do
   [ -z "$rel" ] && continue
+  # Only dated task logs carry a **PR:** field; the README mentions the token in prose.
   case "$rel" in
     docs/session-logs/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md) ;;
     *) continue ;;
   esac
-  if git -C "$REPO_ROOT" show "HEAD:$rel" 2>/dev/null | grep -qE '^\*\*PR:\*\* *PR-PENDING *$'; then
+  # Anchored to the header line, so a Deviations row narrating the incident doesn't match.
+  if git -C "$PRW_ROOT" show "HEAD:$rel" 2>/dev/null | grep -qE '^\*\*PR:\*\* *PR-PENDING *$'; then
     PLACEHOLDER_FILES="${PLACEHOLDER_FILES}${rel}\n"
   fi
 done <<< "$CHANGED"
 
 if [ -n "$PLACEHOLDER_FILES" ]; then
-  jq -n --arg pr "$PR_NUMBER" --arg files "$(printf '%b' "$PLACEHOLDER_FILES")" --arg owner "$CFG_OWNER" --arg repo "$CFG_REPO" '{
+  jq -n --arg pr "$PR_NUMBER" --arg files "$(printf '%b' "$PLACEHOLDER_FILES")" --arg owner "$PRW_OWNER" --arg repo "$PRW_REPO" '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",

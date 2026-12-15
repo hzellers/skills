@@ -51,14 +51,14 @@ The log must name **every** place the agent departed from the working model — 
 
 The `PR:` field must be either a real PR URL or the literal placeholder `PR-PENDING` — never a guessed or predicted number.
 
-**If the PR doesn't exist yet when this file gets drafted, write `PR-PENDING`.** That's the one acceptable placeholder: a fixed, mechanically-recognizable token, not prose describing an intention to fix it later. Replace it with the real URL the moment the create-PR tool returns one — before merging, which is enforced (see below), not just expected.
+**If the PR doesn't exist yet when this file gets drafted, write `PR-PENDING`.** That's the one acceptable placeholder: a fixed, mechanically-recognizable token, not prose describing an intention to fix it later. Replace it with the real URL the moment the create call returns one — before merging, which is enforced (see below), not just expected.
 
 This isn't usually needed: the PR is open from right after the branch's first push, for every task, so by the time this file gets written the real URL is normally already available — just copy it in. `PR-PENDING` exists for the gap case, not as the default path.
 
-**Never compute, increment, or predict a PR number.** Copy the URL verbatim from an actual tool result this session (create-PR, read-PR, or merge-PR) — never "the last one merged was #N, so this is probably #N+1." A guess that happens to be right is still a fabricated fact reported as verified; it just didn't get caught this time.
+**Never compute, increment, or predict a PR number.** Copy the URL verbatim from an actual GitHub response this session (a `gh api` call that created, read or merged the PR and printed its URL, or the GitHub MCP PR tools) — never "the last one merged was #N, so this is probably #N+1." A guess that happens to be right is still a fabricated fact reported as verified; it just didn't get caught this time.
 
 **This is mechanically enforced end to end, not just written down:**
-- `check-pr-url-not-guessed.sh` (`PreToolUse` on `Edit`/`Write`) hard-blocks writing any `pull/N` URL into a session log or conformance check unless PR #N has actually been confirmed this session. Confirmation comes from `record-confirmed-pr.sh` (`PostToolUse` on create-PR / read-PR / merge-PR), which records every PR number a real response has verified. Citing an older, already-merged PR that this session hasn't otherwise touched requires reading it first — that's the confirmation, not extra ceremony.
+- `check-pr-url-not-guessed.sh` (`PreToolUse` on `Edit`/`Write`) hard-blocks writing any `pull/N` URL into a session log or conformance check unless PR #N has actually been confirmed this session. Confirmation comes from `record-confirmed-pr.sh` (`PostToolUse` on `gh api` PR calls through Bash and on the GitHub MCP PR tools), which records every PR number a real response has verified. For `gh api` it reads the command's output, so print the URL (`--jq .html_url`). Citing an older, already-merged PR that this session hasn't otherwise touched requires reading it first — that's the confirmation, not extra ceremony.
 - `check-session-log-before-merge.sh` additionally blocks the merge itself if the branch's session log still contains the literal `PR-PENDING` placeholder, so a task can't reach merge with the field left unresolved.
 - No override on either gate: the fix is always to get the real number, never to reason past the block.
 

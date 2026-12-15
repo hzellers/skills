@@ -8,8 +8,8 @@
 # An advisory reminder only guarantees the question gets asked, not that the
 # guess never lands on disk.
 #
-# Mechanism: record-confirmed-pr.sh (PostToolUse on the repo's create-PR /
-# read-PR / merge-PR tools) appends every PR number this session has
+# Mechanism: record-confirmed-pr.sh (PostToolUse on `gh api` PR calls through
+# Bash, and on the GitHub MCP PR tools) appends every PR number this session has
 # actually confirmed via a real GitHub response to
 # .git/pr-workflow-confirmed-pr-numbers. This hook extracts every pull/N
 # reference in the new content and blocks unless every one of them is in
@@ -19,11 +19,15 @@
 #   - the PR doesn't exist yet: write the literal placeholder `PR-PENDING`
 #     instead of a real-looking URL
 #   - the PR exists but wasn't confirmed this session (e.g. citing an old,
-#     already-merged PR in a conformance check): read it via the repo's
-#     read-PR tool first, then write the URL
+#     already-merged PR in a conformance check): read it first
+#     (`gh api repos/O/R/pulls/N --jq .html_url`), then write the URL
 #
 # Scoped to docs/session-logs/*.md and docs/conformance-checks/*.md only.
 set -u
+
+# shellcheck source=lib-pr-workflow.sh
+. "$(dirname "$0")/lib-pr-workflow.sh"
+prw_load_config || exit 0
 
 INPUT=$(cat)
 TOOL=$(printf '%s' "$INPUT" | jq -r '.tool_name // ""')
@@ -42,8 +46,7 @@ CONTENT=$(printf '%s' "$INPUT" | jq -r '(.tool_input.content // "") + "\n" + (.t
 NUMBERS=$(printf '%s' "$CONTENT" | grep -oE 'github\.com/[^/[:space:]]+/[^/[:space:]]+/pull/[0-9]+' | grep -oE '[0-9]+$' | sort -u)
 [ -n "$NUMBERS" ] || exit 0
 
-REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-MARKER="$REPO_ROOT/.git/pr-workflow-confirmed-pr-numbers"
+MARKER="${PRW_STATE}confirmed-pr-numbers"
 
 UNCONFIRMED=""
 while IFS= read -r n; do
@@ -59,7 +62,7 @@ if [ -n "$UNCONFIRMED" ]; then
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: this file references PR #(s) " + $nums + " not confirmed by an actual create-PR/read-PR/merge-PR result this session. Never guess or predict a PR number. If it does not exist yet, write the literal placeholder PR-PENDING instead. If it already exists (e.g. an old PR you are citing), read it via the repo'\''s read-PR tool first to confirm the number, then write the URL. See docs/session-logs/README.md -> \"Getting the PR field right\".")
+      permissionDecisionReason: ("Blocked: this file references PR #(s) " + $nums + " not confirmed by an actual GitHub response (gh api or the GitHub MCP PR tools) this session. Never guess or predict a PR number. If it does not exist yet, write the literal placeholder PR-PENDING instead. If it already exists (e.g. an old PR you are citing), read it first to confirm the number (gh api repos/OWNER/REPO/pulls/N --jq .html_url), then write the URL. See docs/session-logs/README.md -> \"Getting the PR field right\".")
     }
   }'
   exit 0
