@@ -15,10 +15,11 @@ A drift check is the deliberate pass that catches this before it ships.
 
 ## Protocol
 
-1. **Identify the forms.** For the fact or rule that was just edited, list every place in the document that represents it — table row, prose paragraph, diagram label, code signature, example, cross-reference.
-2. **Compare pairwise.** For each pair, check they say the same thing — not just that both exist, but that neither contradicts or is now missing the update.
-3. **Report the outcome**, even if it's "no drift found." This is a check with a result, not a silent background pass — state what you looked at and what you found.
-4. **Resolve.** Fix clear-cut contradictions directly. If it's ambiguous which representation is now correct (the edit might have been wrong, not the other forms), raise it rather than guessing.
+1. **Read for intent first.** What does the document actually mean to require here — the rule's real trigger, scope, or claim? The letter gets audited against that, not against a fixed checklist.
+2. **Identify the forms.** List every place in the document that states it, wherever the wording lives: table row, prose paragraph, diagram label, code signature, example, cross-reference, **and headings**. A heading is a statement too, and can contradict its own body. (In the project this came from, a section heading implied risk-based judgment that its own body text forbade; the check, then worded as a list of forms without headings, missed it through two edits.)
+3. **Compare pairwise.** For each pair, check they say the same thing — not just that both exist, but that neither contradicts or is now missing the update.
+4. **Report the outcome**, even if it's "no drift found." This is a check with a result, not a silent background pass — state what you looked at and what you found.
+5. **Resolve.** Fix clear-cut contradictions directly. If it's ambiguous which representation is now correct (the edit might have been wrong, not the other forms), raise it rather than guessing.
 
 ## When to run this
 

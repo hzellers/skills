@@ -68,6 +68,30 @@ Batch what needs the user's attention into one message at the end of a task — 
 
 A watch ticket records a decision *not* to act yet, plus the objective condition that would change that. It's exempt from the disposition requirement while that condition holds — confirm the trigger is unmet, note it, and leave it open. The trigger has to be answerable by looking (*"does a third instance of this exist yet?"*), not by judgment (*"is this worth it yet?"*) — a judgment-shaped trigger is a deferral, and deferrals belong to the user, not to an agent's discretion.
 
+### A met trigger ends the watch
+
+When you check a watch ticket's trigger and it is met, the exemption ends in the change you are already making: remove `[watch]` from its index rows and comment on the ticket naming what met the trigger. From then on it is an ordinary open ticket. A `[watch]` suffix left on a met trigger is silent, because the push reminder skips it, so nothing brings it back. (In the origin repo, a met trigger was noted in a session log, left suffixed "pending the user's call", then restored again by a revert; a review two weeks later found it.)
+
+### Moving a file updates its tickets
+
+A ticket's first line (the files it concerns) is what the index is rebuilt from and how agents find it. A change that moves, renames or deletes a file also updates every open ticket that lists the old path, and the matching index rows. (The origin repo hard-gates this with a commit hook after two tickets kept stale paths through moves.)
+
+### A revert stamps its tickets
+
+A change that reverts work updates every ticket that work closed or changed: a comment headed `↩️ Reverted by #<this change>` saying what holds now, and a reopen if the reverted work had closed it. A ticket's last word must not stay "Done" when it isn't. A revert also rewinds the index, so re-check every line it restores (a restored `[watch]` whose trigger is met comes off).
+
+### Every observation ends in a ticket or a reason
+
+If the project keeps session logs with an Observations section, that section is not a place for findings to wait; nothing reads it back. Before the log's last commit, end every bullet with one of: `→ #N` (a ticket, new or existing; "worth watching" means a watch ticket), `→ info` (a fact with nothing to act on or watch), `→ asked` (needs the user's judgment and was asked in this task's batched message). The test for `info` is the ticket bar run in reverse. (In the origin repo, about 420 observation bullets had produced about 12 tickets; a sample of 30 held 4–5 that cleared the bar. It is hard-gated there at merge.)
+
+### Don't let a change auto-close a ticket it only partly fixes
+
+GitHub closes any issue referenced as `fixes #N` / `closes #N` / `resolves #N` when the PR merges, whatever the rest of the sentence says. For partial progress write "progress on #N". (In the origin repo, "fixes #460 for these two files… 14 remain" closed #460 on merge and orphaned the rest.)
+
+### In chat, reference tickets by link and title
+
+A bare `#450` means opening the tracker to learn what is being discussed. In chat, give the full URL and its title or a one-line description. Inside issue bodies, PR descriptions and commit messages, bare `#450` is fine; the tracker renders it.
+
 ## Installing the backlog in a new project
 
 1. **Confirm the prerequisite**: the project needs an issue tracker (GitHub Issues, enabled and reachable). Without one, there's nowhere for a ticket's issue to live.

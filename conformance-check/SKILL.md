@@ -30,6 +30,10 @@ Don't equate "a record exists" with "a record is usable here." Judge each one by
 
 Expect a mix of all three across one person's or one team's actual work — a repo with narrative PR descriptions here, one with terse commits there, plenty of untracked local work with nothing at all. So don't ask "does this project have a record?" as a single yes/no; ask it **per artifact**, for the specific task under review.
 
+## Read the record, even if you did the work
+
+When the auditing agent is the one that did the task, in the same session, it's tempting to answer from memory of the conversation instead of reading the saved record. The two usually agree, so the shortcut is invisible. It isn't equivalent: the saved record is the artifact of record, and re-reading it is what catches where memory and the record have quietly diverged (a detail summarized differently than logged, a deviation that never made it into the file). Read the file before writing the check, every time. Memory is no more a substitute for the record than the code is.
+
 ## When there's no adequate record for this task
 
 Don't fall back to reading the code and treating it as a substitute — that quietly changes the question being answered, from "did the process follow the rules" to "does the result look fine," which is a different and weaker check. Say plainly that no adequate record exists for this task, and stop the check there.

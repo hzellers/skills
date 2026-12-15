@@ -51,18 +51,20 @@ The log must name **every** place the agent departed from the working model — 
 
 The `PR:` field must be either a real PR URL or the literal placeholder `PR-PENDING` — never a guessed or predicted number.
 
-**If the PR doesn't exist yet when this file gets drafted, write `PR-PENDING`.** That's the one acceptable placeholder: a fixed, mechanically-recognizable token, not prose describing an intention to fix it later. Replace it with the real URL the moment the create-PR tool returns one — before merging, which is enforced (see below), not just expected.
+**If the PR doesn't exist yet when this file gets drafted, write `PR-PENDING`.** That's the one acceptable placeholder: a fixed, mechanically-recognizable token, not prose describing an intention to fix it later. Replace it with the real URL the moment the create call returns one — before merging, which is enforced (see below), not just expected.
 
 This isn't usually needed: the PR is open from right after the branch's first push, for every task, so by the time this file gets written the real URL is normally already available — just copy it in. `PR-PENDING` exists for the gap case, not as the default path.
 
-**Never compute, increment, or predict a PR number.** Copy the URL verbatim from an actual tool result this session (create-PR, read-PR, or merge-PR) — never "the last one merged was #N, so this is probably #N+1." A guess that happens to be right is still a fabricated fact reported as verified; it just didn't get caught this time.
+**Never compute, increment, or predict a PR number.** Copy the URL verbatim from an actual GitHub response this session (a `gh api` call that created, read or merged the PR and printed its URL, or the GitHub MCP PR tools) — never "the last one merged was #N, so this is probably #N+1." A guess that happens to be right is still a fabricated fact reported as verified; it just didn't get caught this time.
 
 **This is mechanically enforced end to end, not just written down:**
-- `check-pr-url-not-guessed.sh` (`PreToolUse` on `Edit`/`Write`) hard-blocks writing any `pull/N` URL into a session log or conformance check unless PR #N has actually been confirmed this session. Confirmation comes from `record-confirmed-pr.sh` (`PostToolUse` on create-PR / read-PR / merge-PR), which records every PR number a real response has verified. Citing an older, already-merged PR that this session hasn't otherwise touched requires reading it first — that's the confirmation, not extra ceremony.
+- `check-pr-url-not-guessed.sh` (`PreToolUse` on `Edit`/`Write`) hard-blocks writing any `pull/N` URL into a session log or conformance check unless PR #N has actually been confirmed this session. Confirmation comes from `record-confirmed-pr.sh` (`PostToolUse` on `gh api` PR calls through Bash and on the GitHub MCP PR tools), which records every PR number a real response has verified. For `gh api` it reads the command's output, so print the URL (`--jq .html_url`). Citing an older, already-merged PR that this session hasn't otherwise touched requires reading it first — that's the confirmation, not extra ceremony.
 - `check-session-log-before-merge.sh` additionally blocks the merge itself if the branch's session log still contains the literal `PR-PENDING` placeholder, so a task can't reach merge with the field left unresolved.
 - No override on either gate: the fix is always to get the real number, never to reason past the block.
 
 ## Template
+
+Why the header has `Loaded at start` and Kickoff is required: in the repo this came from, logs thinned out over time. Kickoff went from present in 97% of logs in one month to 32% within three months, and with it any statement of what was read first. Sampling the transcripts behind those logs found tasks that never loaded their skill and said nothing, and a log that cited a skill the session had only searched, never loaded. One header line makes both visible.
 
 ```markdown
 # <Task name>
@@ -71,29 +73,37 @@ This isn't usually needed: the PR is open from right after the branch's first pu
 **Branch:** <branch>
 **Files touched:** <paths>
 **PR:** <bare URL, or the literal placeholder `PR-PENDING` if none exists yet — resolved to a real URL before this file's final commit; see "Getting the PR field right" above>
+**Loaded at start:** <every skill actually invoked and instruction file actually read before work began, or `none`>
 
 ## Task as received
 What was asked, in {ARCHITECT_OF_RECORD}'s framing. Note anything ambiguous and how it was read.
 
 ## Kickoff
-Did it start cleanly? What was read first, and why that order?
+Required, two or three lines. Starting state (branch, anything already open or half-done), and what was read first and why that order.
 
 ## Steps
 Numbered. What was done, and the reasoning at each decision point — including
 options considered and dropped.
 
 ## Rules in play
+Name the file or skill each rule comes from, and cover every source listed in
+`Loaded at start`. A rule cited from a source that was never loaded is a finding.
 | Rule | Source | How it was applied |
 |---|---|---|
 
 ## Deviations
 Every departure from the working model, or an explicit "none" — never silence.
+Any source counts: the project's instructions file, a skill, a hook, a user instruction.
 | # | Rule | What happened | Why it got past | Outcome |
 |---|---|---|---|---|
 
+If the rule did not fit the case, say so in Outcome and what it should say instead.
+That line is how a rule's author finds out it needs changing.
+
 ## Unverified
 What is being reported as done that was not actually confirmed, and what
-confirming it would take.
+confirming it would take. Specific to this change only: leave out caveats that
+apply to every task in the project, and write `None` when that is true.
 
 ## Observations
 Things noticed that weren't part of the ask — architectural drift, latent
