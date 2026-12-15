@@ -21,6 +21,8 @@ A **watch** ticket is not a disposition — it's exempt while an objectively che
 
 **Never close a ticket as no-longer-relevant on your own judgment.** That's the one thing that would hollow out the whole mandate — allowing it means the cheapest response to an inconvenient finding is always to drop it.
 
+**A met watch trigger ends the watch** in the change that finds it: remove `[watch]`, comment on the ticket. **Moving a file updates its tickets** and index rows. **A revert stamps its tickets** (`↩️ Reverted by #N`, reopen if needed). **Every session-log observation ends in `→ #N`, `→ info` or `→ asked`.** **Never `fixes #N` a ticket you only partly fixed.** **In chat, give a ticket's link and title**, not a bare number. Details: the `backlog` skill.
+
 **Batch the ask.** Everything that needs **[the user]**'s attention goes in one message at the end of a task — never one prompt per ticket.
 
 <!--

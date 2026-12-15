@@ -22,6 +22,8 @@ Some projects keep the same convention described in more than one place on purpo
 
 Any time you change one artifact in a set that's meant to stay synchronized — a rules file, a skill/policy file, and the code, or whatever the equivalent triad is for a given project.
 
+**Root-level files are in the set.** A repository's root files (`README.md`, the root instructions file, any summary or memory file kept at the root) describe the project as a whole, so they go stale whenever something is added, removed or moved, or a project-level rule changes. After such a change, compare each against what's actually on disk and against each other, and drift-check each one's own wording. (In the project this came from, the first such pass found a README describing a retired track as active three months on, a structure tree missing two folders, and a memory file claiming something was absent that another doc stated.)
+
 ## Relationship to the other audits
 
 [Drift check](../drift-check/SKILL.md) is the internal version of this same idea, scoped to one document. [Conformance check](../conformance-check/SKILL.md) goes one step further and checks actual behavior against whatever the documents (post-triangulation) say should have happened.
