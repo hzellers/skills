@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# PreToolUse hook for Bash — surfaces open red tags for files in a push.
+# PreToolUse hook for Bash — surfaces open tickets for files in a push.
 #
-# Advisory, not blocking, and deliberately so: "deferred" and "dropped" tags
-# legitimately stay open, so "zero open tags against changed files" is not a
+# Advisory, not blocking, and deliberately so: "deferred" and "dropped" tickets
+# legitimately stay open, so "zero open tickets against changed files" is not a
 # valid gate condition. Promote to a hard gate only once this advisory is
 # demonstrably reasoned past in practice — a hard gate earned by evidence,
 # not assumed up front.
 #
-# Reads .claude/red-tag-log.md rather than querying the issue tracker: hooks
+# Reads .claude/backlog-index.md rather than querying the issue tracker: hooks
 # are shell scripts and typically can't reach an API-backed MCP server, and
 # a local lookup also keeps working when that server is unreachable.
 set -u
@@ -37,7 +37,7 @@ IS_PUSH=$(printf '%s' "$CMD" | awk '{
 [ "$IS_PUSH" = "yes" ] || exit 0
 
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-LOG="$REPO_ROOT/.claude/red-tag-log.md"
+LOG="$REPO_ROOT/.claude/backlog-index.md"
 [ -f "$LOG" ] || exit 0
 
 # Base branch: prefer the locally-known remote default (set at clone time,
@@ -59,13 +59,13 @@ while IFS= read -r rel; do
   line=$(grep -v '^[[:space:]]*#' "$LOG" 2>/dev/null | grep -F "$rel" | head -1)
   [ -z "$line" ] && continue
   # Drop the one category with no disposition-on-write obligation: [watch]
-  # tags, whose trigger is unmet. Listing a tag an agent may not act on,
+  # tickets, whose trigger is unmet. Listing a ticket an agent may not act on,
   # inside a message about staying in scope, is noise that gets the
   # actionable ones tuned out too.
-  tags=$(printf '%s' "$line" | tr ' ' '\n' | grep '^#[0-9]' | grep -v '\[watch\]' | tr '\n' ' ')
-  tags=$(printf '%s' "$tags" | sed 's/[[:space:]]*$//')
-  [ -z "$tags" ] && continue
-  HITS="${HITS}  ${rel} -> ${tags}\n"
+  tickets=$(printf '%s' "$line" | tr ' ' '\n' | grep '^#[0-9]' | grep -v '\[watch\]' | tr '\n' ' ')
+  tickets=$(printf '%s' "$tickets" | sed 's/[[:space:]]*$//')
+  [ -z "$tickets" ] && continue
+  HITS="${HITS}  ${rel} -> ${tickets}\n"
 done <<< "$CHANGED"
 
 [ -z "$HITS" ] && exit 0
@@ -73,7 +73,7 @@ done <<< "$CHANGED"
 jq -n --arg hits "$(printf '%b' "$HITS")" '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
-    additionalContext: ("RED TAG: files in this push have open tags.\n\n" + $hits + "\nEvery open tag against a file you are changing needs a disposition before this branch ships: fixed or flagged duplicate (yours to propose; duplicate still needs the user to confirm), or deferred/dropped (the user'\''s call, not yours). If already dispositioned, confirm the red tag log was updated in this branch. If not, batch what needs the user'\''s attention into one message rather than one prompt per tag.")
+    additionalContext: ("BACKLOG: files in this push have open tickets.\n\n" + $hits + "\nEvery open ticket against a file you are changing needs a disposition before this branch ships: fixed or flagged duplicate (yours to propose; duplicate still needs the user to confirm), or deferred/dropped (the user'\''s call, not yours). If already dispositioned, confirm the backlog index was updated in this branch. If not, batch what needs the user'\''s attention into one message rather than one prompt per ticket.")
   }
 }'
 exit 0
