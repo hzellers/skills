@@ -5,7 +5,7 @@
 # still carries the PR-PENDING placeholder (docs/session-logs/README.md ->
 # "Getting the PR field right") instead of this PR's real URL.
 #
-# Ported from hzellers/neocompanion (2026-08-26), where a prose-only "every
+# From the origin repo (2026-08-26), where a prose-only "every
 # task gets a log file" rule had been skipped on 4 merged PRs, spanning
 # trivial and substantial work. A hard gate is earned by evidence an advisory
 # gets reasoned past; that was the evidence. Gates at merge, not push: a push
@@ -42,7 +42,7 @@ esac
 # A gh merge must name the commit it expects to merge: `-f sha=$(git rev-parse HEAD)`.
 # GitHub refuses the merge (409) when the PR's head is not that commit, so a
 # push that failed, or never ran, fails the merge too instead of merging the
-# older head. (From NeoCompanion, 2026-12-16: a `git push ...; gh api ... merge`
+# older head. (From the origin repo, 2026-12-16: a `git push ...; gh api ... merge`
 # line merged a PR without the commit whose push had just been refused.)
 # Bash only: the MCP merge tool is not checked for an equivalent field.
 if [ "$TOOL" = "Bash" ]; then

@@ -6,7 +6,7 @@
 # base branch under the same name (../scripts/restart-branch.sh) passes,
 # because the restart no longer contains the merged tip.
 #
-# Ported from hzellers/neocompanion (2026-08-31, rewritten 2026-11-11 after
+# From the origin repo (2026-08-31, rewritten 2026-11-11 after
 # a name-based check blocked a legitimate same-name restart that the cloud
 # session itself had asked for). Known limit, in the safe direction: assumes
 # squash or rebase merges. After a merge-commit merge a restart still contains

@@ -1,11 +1,11 @@
 ---
 name: audited-pr-workflow
-description: A git PR workflow where the agent opens a PR right after a branch's first push, keeps pushing to it, and merges the moment the task is actually done (via `gh api` or the GitHub MCP tools) — no asking permission to merge, a revert is the rejection signal. Paired with mandatory, hard-gated session logs (how the work got done, not just what changed) and rule-directed conformance checks (how much of a decision was a written rule vs. judgment). Use when setting up or adopting a repo's PR/merge convention, when the user references "the neocompanion PR workflow" or an equivalent audited-merge convention, or when installing/updating the hooks, templates, or CLAUDE.md section this skill provides.
+description: A git PR workflow where the agent opens a PR right after a branch's first push, keeps pushing to it, and merges the moment the task is actually done (via `gh api` or the GitHub MCP tools) — no asking permission to merge, a revert is the rejection signal. Paired with mandatory, hard-gated session logs (how the work got done, not just what changed) and rule-directed conformance checks (how much of a decision was a written rule vs. judgment). Use when setting up or adopting a repo's PR/merge convention, when the user references an audited PR workflow or an equivalent audited-merge convention, or when installing/updating the hooks, templates, or CLAUDE.md section this skill provides.
 ---
 
 # Audited PR workflow
 
-A git workflow, not a project-specific convention: extracted from `hzellers/neocompanion` after it had been battle-tested there across many real incidents (see each hook's own header comment for the incident that produced it). Nothing in it depends on what the repo builds — it's about how a change gets merged and how the reasoning behind it stays auditable afterward.
+A git workflow, not a project-specific convention: extracted from a working repo after it had been battle-tested there across many real incidents (see each hook's own header comment for the incident that produced it). Nothing in it depends on what the repo builds — it's about how a change gets merged and how the reasoning behind it stays auditable afterward.
 
 ## What it is, in one paragraph
 
@@ -60,7 +60,7 @@ This is **rule-directed, not hard-gated**: it can be requested standalone, with 
    - `PostToolUse` `Bash`: `record-confirmed-pr.sh`, `record-merged-branch.sh`
    - `PostToolUse` `mcp__github__create_pull_request|mcp__github__pull_request_read|mcp__github__merge_pull_request`: `record-confirmed-pr.sh`; and `mcp__github__merge_pull_request`: `record-merged-branch.sh`
 
-   Project settings only load when the session starts inside the repo. A session started in a parent folder (as multi-repo cloud sessions can be) may run with none of these hooks, and nothing says so (seen in the origin repo 2026-12-15, unconfirmed; hzellers/neocompanion#972).
+   Project settings only load when the session starts inside the repo. A session started in a parent folder (as multi-repo cloud sessions can be) may run with none of these hooks, and nothing says so (seen in the origin repo 2026-12-15 and confirmed there: the project folder was the parent, which had no `.claude/`).
 5. **Copy `assets/session-log-readme.md`** to `docs/session-logs/README.md`, and **`assets/conformance-check-readme.md`** to `docs/conformance-checks/README.md`, adapting the placeholder name for whoever holds final authority (see "Adapting to a new project" below).
 6. **Add `assets/claude-md-section.md`'s content** into the repo's instructions file (CLAUDE.md or equivalent), adapting placeholders the same way.
 7. **Verify** with synthetic hook JSON (`{"tool_name":"Bash","tool_input":{"command":"gh api -X PUT repos/O/R/pulls/7/merge"},"tool_response":{"stdout":"true"}}` and the like): the merge gate denies a branch with no session log, a `PR-PENDING` log, or a `gh api` merge without `-f sha=`, and allows a proper one; `check-pr-url-not-guessed.sh` denies an unconfirmed `pull/N` and allows it after `record-confirmed-pr.sh` saw a create that printed the URL; `record-merged-branch.sh` ignores a refused merge and records a `true`; after a recorded merge `check-merged-branch-commit.sh` denies a commit, `restart-branch.sh` restarts the branch, and the commit is then allowed. Run them from a directory outside the repo too. Confirm `.claude/settings.json` is still valid JSON.
