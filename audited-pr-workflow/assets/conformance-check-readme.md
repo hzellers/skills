@@ -4,7 +4,7 @@ A saved audit of *how much of a task's decision-making came from written rules v
 
 **Path:** `docs/conformance-checks/YYYY-MM-DD-<task-slug>.md`
 **Slug:** the same date+slug as the session log being audited, so the pair is findable from either direction.
-**Committed:** via the normal branch → PR → merge flow, same as any other repo change. Not mechanically gated the way session logs are — this obligation is written as part of the idiom's definition in the repo's instructions file instead, since a conformance check can be requested standalone with no branch or PR in play yet, so there's no single tool call to hook it to.
+**Committed:** via the normal branch → PR → merge flow, same as any other repo change. Not mechanically gated the way session logs are — this obligation is written as part of the term's glossary entry in the repo's instructions file instead, since a conformance check can be requested standalone with no branch or PR in play yet, so there's no single tool call to hook it to.
 **Audience:** {ARCHITECT_OF_RECORD}, specifically for calibrating how much to trust a given class of the agent's decisions without re-deriving the breakdown each time.
 
 ---
@@ -50,7 +50,7 @@ What was actually asked, verbatim or close to it, and how it was read.
 Anything that stood out while doing this audit: a rule silently applied that wasn't obvious from the diff, a decision that had no rule behind it at all and maybe should, a gap in the rules themselves. Distinct from the session log's own `Deviations` table — cross-reference it rather than duplicating it; this section is about what the *mix* of tiers reveals, not about re-litigating whether a rule was broken.
 
 ## Follow-ups
-Anything worth capturing/naming as a result of running this check (new idiom, new rule, a backlog ticket) — or "None."
+Anything worth capturing/naming as a result of running this check (new glossary term, new rule, a backlog ticket) — or "None."
 ```
 
 ---
