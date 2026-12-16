@@ -11,8 +11,8 @@
 #    prw_load_config returns 1 when the config is missing or incomplete;
 #    callers then exit 0 (fail open: a convention, not a lock).
 #
-# 2. Recognising `gh api` PR calls in a Bash command. Ported from
-#    hzellers/neocompanion (2026-12-06): cloud sessions stopped reliably
+# 2. Recognising `gh api` PR calls in a Bash command. From the
+#    origin repo (2026-12-06): cloud sessions stopped reliably
 #    having the GitHub MCP tools, the REST API through `gh api` is what works,
 #    and every hook keyed only on the MCP tool names silently stopped firing.
 #    The MCP matchers stay supported as a fallback.

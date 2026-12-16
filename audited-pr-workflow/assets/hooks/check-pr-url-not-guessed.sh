@@ -2,7 +2,7 @@
 # PreToolUse hook for Edit/Write — hard-blocks writing an unconfirmed GitHub
 # PR URL into a session log or conformance check.
 #
-# Ported from hzellers/neocompanion (promoted to hard-gated 2026-09-05, after
+# From the origin repo (promoted to hard-gated 2026-09-05, after
 # a second same-shape incident repeated a PR number GUESSED by incrementing
 # the last known merged PR, written into a log before the real PR existed).
 # An advisory reminder only guarantees the question gets asked, not that the

@@ -10,7 +10,7 @@
 # script refuses, changing nothing, if the remote branch holds anything else.
 # A bare --force-with-lease is NOT safe here: the fetch the restart needs
 # refreshes the very ref the lease compares against, so it silently erases a
-# commit pushed after the merge (found by test in hzellers/neocompanion,
+# commit pushed after the merge (found by test in the origin repo,
 # 2026-11-11, where this script comes from).
 set -u
 

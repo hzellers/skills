@@ -5,7 +5,7 @@
 # on merged history, and ../scripts/restart-branch.sh can restart the branch
 # safely under the same name.
 #
-# Ported from hzellers/neocompanion (2026-08-31; tip recorded since
+# From the origin repo (2026-08-31; tip recorded since
 # 2026-11-11). Records only a merge the response confirms: a gh merge is
 # refused routinely (405 while GitHub computes mergeability), and recording a
 # refusal would block the next commit on a branch that is not merged.
