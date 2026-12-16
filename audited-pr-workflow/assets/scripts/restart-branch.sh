@@ -40,12 +40,34 @@ git remote get-url origin >/dev/null 2>&1 || die "no 'origin' remote"
 [ -n "$NAME" ] || die "detached HEAD: pass the branch name"
 case "$NAME" in "$B"|main|master) die "refusing to restart '$NAME'" ;; esac
 
+# Which commit was merged? First choice: the record record-merged-branch.sh
+# wrote when this session merged the branch. Fallback: ask GitHub for the
+# branch's most recently merged PR and take that PR's head commit, which is the
+# tip GitHub merged. The record depends on the hooks running, and they don't
+# always (a session started outside the repo may load none of them); without
+# the fallback the restart gets done by hand, which is where it goes wrong.
 MARKER="${PRW_STATE}last-merged-branch"
-[ -f "$MARKER" ] || die "no merge recorded this session, so nothing to restart. For a brand-new branch: git fetch origin $B && git checkout -b <name> origin/$B"
-M_BRANCH=$(sed -n 1p "$MARKER")
-M_TIP=$(sed -n 2p "$MARKER")
-[ "$M_BRANCH" = "$NAME" ] || die "this session last merged '$M_BRANCH', not '$NAME'; nothing to restart. For a new branch: git checkout -b <name> origin/$B"
-[ -n "$M_TIP" ] || die "the merge record has no tip commit (older format), so the remote branch cannot be checked. Use a new name: git checkout -b <name> origin/$B"
+M_BRANCH=""; M_TIP=""; M_PR=""
+if [ -f "$MARKER" ]; then
+  M_BRANCH=$(sed -n 1p "$MARKER")
+  M_TIP=$(sed -n 2p "$MARKER")
+fi
+if [ "$M_BRANCH" = "$NAME" ] && [ -n "$M_TIP" ]; then
+  SOURCE="this session's merge record"
+else
+  GH_LINE=""
+  if command -v gh >/dev/null 2>&1; then
+    GH_LINE=$(gh api "repos/$PRW_OWNER/$PRW_REPO/pulls?head=$PRW_OWNER:$NAME&state=closed&per_page=100" \
+      --jq '[.[] | select(.merged_at != null)] | sort_by(.merged_at) | last | select(. != null) | "\(.number) \(.head.sha)"' 2>/dev/null)
+  fi
+  [ -n "$GH_LINE" ] || die "no merge of '$NAME' recorded this session, and GitHub shows no merged PR from it (or could not be asked), so nothing to restart. For a brand-new branch: git fetch origin $B && git checkout -b <name> origin/$B"
+  M_PR=${GH_LINE%% *}
+  M_TIP=${GH_LINE#* }
+  SOURCE="GitHub (PR #$M_PR, merged)"
+  # The tip may not be in this clone (fresh container): fetch it from the PR ref.
+  git cat-file -e "$M_TIP^{commit}" 2>/dev/null || git fetch -q origin "refs/pull/$M_PR/head" 2>/dev/null
+fi
+echo "restart-branch: merged tip ${M_TIP:0:9}, from $SOURCE"
 
 git diff --quiet && git diff --cached --quiet || die "tracked files have uncommitted changes; commit or stash them first"
 
