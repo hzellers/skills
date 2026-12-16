@@ -1,6 +1,6 @@
 ---
 name: capture-and-keep
-description: Use when the user says "capture that and keep it" (or asks "worth capturing and keeping?") — it signals that an insight, rule, or decision from the current conversation should be captured into a persistent project doc before it evaporates. Also trigger proactively, and err on the liberal side, whenever you notice a decision, rule, correction, or hard-won piece of reasoning that isn't written down anywhere and will matter again later — a proactive trigger always discloses the concept and what prompted it before asking the user to accept, reject, or discuss, so raising it often costs little. Not for coining a brand-new piece of reusable project vocabulary meant to be said in many future, unrelated conversations — that narrower case is the `name-and-keep` skill.
+description: Use when the user says "capture that and keep it" (or asks "worth capturing and keeping?") — it signals that an insight, rule, or decision from the current conversation should be captured into a persistent project doc before it evaporates. Also trigger proactively, and err on the liberal side, whenever you notice a decision, rule, correction, or hard-won piece of reasoning that isn't written down anywhere and will matter again later — a proactive trigger always discloses the concept and what prompted it before asking the user to accept, reject, or discuss, so raising it often costs little. Not for coining a brand-new piece of reusable project vocabulary meant to be said in many future, unrelated conversations — that narrower case is the `add-to-glossary` skill.
 ---
 
 # Capture it and keep it
@@ -16,7 +16,7 @@ Over a working session, decisions get made and reasoning gets worked out that wo
 - **User → assistant**: "capture that and keep it" means stop and go capture what was just decided.
 - **Assistant → user**: "worth capturing and keeping?" is how the assistant flags a moment that looks worth persisting, without unilaterally deciding to write it down on its own authority.
 
-This is deliberately the generic case — almost everything worth writing down goes through this skill. A rarer, narrower case — coining or adopting a brand-new piece of project vocabulary, a term meant to be *said* in many future, unrelated conversations rather than just written down once — has its own skill, `name-and-keep`. See "Capturing a rule vs. coining a term" below for the boundary.
+This is deliberately the generic case — almost everything worth writing down goes through this skill. A rarer, narrower case — coining or adopting a brand-new piece of project vocabulary, a term meant to be *said* in many future, unrelated conversations rather than just written down once — has its own skill, `add-to-glossary`. See "Capturing a rule vs. coining a term" below for the boundary.
 
 ## Protocol when triggered
 
@@ -69,7 +69,7 @@ Only point at a log that actually exists and actually documents this entry. Don'
 
 Most things captured through this skill are a specific rule, decision, or convention, and belong wherever they're topically relevant in the doc: a rule about editing a particular kind of file belongs in the section about editing that kind of file, not in a central index.
 
-A small glossary of *process vocabulary* — short phrases reused as shorthand across many unrelated future conversations — is a different, narrower thing, and coining one is a distinct action with its own skill: `name-and-keep`. If what's being captured is a brand-new term meant to be *said* in many future contexts (not just written down once and read when relevant), stop and use that skill instead of this one. The test: if the thing being named will get referenced by that name across many different topics later, it's `name-and-keep` material; if it only matters in the one place it applies, it's this skill.
+A small glossary of *process vocabulary* — short phrases reused as shorthand across many unrelated future conversations — is a different, narrower thing, and coining one is a distinct action with its own skill: `add-to-glossary`. If what's being captured is a brand-new term meant to be *said* in many future contexts (not just written down once and read when relevant), stop and use that skill instead of this one. The test: if the thing being named will get referenced by that name across many different topics later, it's `add-to-glossary` material; if it only matters in the one place it applies, it's this skill.
 
 ## Adapting to a new project
 
@@ -81,4 +81,4 @@ The mechanics above are project-agnostic; only the *location* — the question r
 
 ## See also
 
-`name-and-keep` — the narrower skill for coining or adopting a piece of reusable project vocabulary. Reach for it only when what's being captured is a term meant to be said again and again, not just a rule to write down once.
+`add-to-glossary` — the narrower skill for coining or adopting a piece of reusable project vocabulary. Reach for it only when what's being captured is a term meant to be said again and again, not just a rule to write down once.

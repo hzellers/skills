@@ -1,11 +1,13 @@
 ---
-name: name-and-keep
-description: Use when the user wants to coin or adopt a piece of reusable project vocabulary — a short term or phrase meant to be said in many future, unrelated conversations (like "drift check" or "architect of record" in a project that keeps such a glossary). Trigger when the user proposes a term explicitly ("let's call this X"), and proactively when the same concept keeps getting re-explained across conversations and would benefit from a fixed name — propose the term, don't just start using an invented one. Not for capturing an ordinary rule, decision, or insight into project docs — that broader, far more common case is the `capture-and-keep` skill; this one is specifically about establishing new vocabulary.
+name: add-to-glossary
+description: Use when the user says "add it to the glossary" (or the older "name it and keep it"), or wants to coin or adopt a piece of reusable project vocabulary — a short term or phrase meant to be said in many future, unrelated conversations (like "drift check" or "architect of record" in a project that keeps such a glossary). Trigger when the user proposes a term explicitly ("let's call this X"), and proactively when the same concept keeps getting re-explained across conversations and would benefit from a fixed name — propose the term, don't just start using an invented one. Not for capturing an ordinary rule, decision, or insight into project docs — that broader, far more common case is the `capture-and-keep` skill; this one is specifically about establishing new vocabulary.
 ---
 
-# Name it and keep it
+# Add it to the glossary
 
-Coining or adopting a term: giving a recurring concept a fixed, reusable name, and adding it to wherever the project keeps its vocabulary.
+Coining or adopting a term: giving a recurring concept a fixed, reusable name, and adding it to the project's glossary.
+
+(Published as `name-and-keep` until 2026-12-16. Renamed because the shared "…and keep it" phrasing made it read as an equal sibling of `capture-and-keep`, when it is a small special case of it.)
 
 ## What it means
 
@@ -26,7 +28,7 @@ If in doubt, it's probably not name-worthy yet. A concept usually has to actuall
 
 1. **Don't just start using an invented term.** If the user hasn't proposed a specific word or phrase, propose one — a short, memorable, unambiguous label for the concept — and state what it means in one clear sentence. Vocabulary that appears in prose without ever being proposed and confirmed tends to drift in meaning between uses.
 2. **Confirm the term and its definition** with the user before adding it anywhere. Both the word and its one-line meaning need sign-off — a coined term is much more expensive to fix later than a topical rule is to reword, since by the time a mismatch is noticed it may already be in use elsewhere.
-3. **Find or create the project's vocabulary glossary.** Most projects that reach for this skill already have one (a "Collaboration idioms" table, a glossary section, a `TERMINOLOGY.md`). Use it if it exists. If it doesn't, ask the user where they'd like one before creating it unprompted — every future term will land there too, so it's worth a deliberate answer rather than an inline guess.
+3. **Find or create the project's vocabulary glossary.** Most projects that reach for this skill already have one (a glossary table in the root instructions file, a `TERMINOLOGY.md`). Use it if it exists. If it doesn't, ask the user where they'd like one before creating it unprompted — every future term will land there too, so it's worth a deliberate answer rather than an inline guess.
 4. **Add the term as one entry**: the term itself, and a definition tight enough that a cold reader — someone who has never seen this conversation — could use it correctly on the strength of the entry alone. Don't rely on surrounding prose to carry meaning the entry itself should carry.
 5. **Use the term consistently from then on.** The entire point of coining it was to stop re-explaining the concept — so once it's added, use it in place of the longer explanation, in this conversation and in later ones.
 
@@ -38,7 +40,7 @@ If in doubt, it's probably not name-worthy yet. A concept usually has to actuall
 
 ## Adapting to a new project
 
-- If the project keeps a glossary/idioms table already, add to it there, following its existing format.
+- If the project keeps a glossary already, add to it there, following its existing format.
 - If it doesn't, and this is the project's first coined term, ask where one should live — a table in the root instructions file is a common default (see `capture-and-keep`'s own "Adapting to a new project" for the same reasoning), but don't assume without asking.
 - A term coined for one skill's domain specifically, rather than the whole project, can live in that skill's own file instead of a project-wide glossary — the same domain-scoping logic `capture-and-keep` uses for topical entries.
 
