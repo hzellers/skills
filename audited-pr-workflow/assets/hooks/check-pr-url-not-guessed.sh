@@ -38,12 +38,18 @@ case "$FILE" in
   */docs/session-logs/*.md|*/docs/conformance-checks/*.md) ;;
   *) exit 0 ;;
 esac
+# Only files in this repo (a session can hold several repos).
+case "$FILE" in "$PRW_ROOT"/*) ;; *) exit 0 ;; esac
 
 # Write carries the new file in .content; Edit carries the new text in
 # .new_string. Concatenating both covers either tool without branching.
 CONTENT=$(printf '%s' "$INPUT" | jq -r '(.tool_input.content // "") + "\n" + (.tool_input.new_string // "")')
 
-NUMBERS=$(printf '%s' "$CONTENT" | grep -oE 'github\.com/[^/[:space:]]+/[^/[:space:]]+/pull/[0-9]+' | grep -oE '[0-9]+$' | sort -u)
+# Only this repo's PR links: the marker holds this repo's PR numbers, so another
+# repo's pull/N could be wrongly blocked, or wrongly passed when the numbers
+# collide. Links to other repos are not checked.
+PRW_URL_RE="github\.com/$(printf '%s/%s' "$PRW_OWNER" "$PRW_REPO" | sed 's/[.]/\\./g')/pull/[0-9]+"
+NUMBERS=$(printf '%s' "$CONTENT" | grep -oE "$PRW_URL_RE" | grep -oE '[0-9]+$' | sort -u)
 [ -n "$NUMBERS" ] || exit 0
 
 MARKER="${PRW_STATE}confirmed-pr-numbers"
