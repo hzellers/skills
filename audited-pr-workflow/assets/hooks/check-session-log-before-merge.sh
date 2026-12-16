@@ -34,9 +34,40 @@ case "$TOOL" in
     gh_pr_classify "$(printf '%s' "$INPUT" | jq -r '.tool_input.command // ""')"
     [ "$GH_MERGE" = "1" ] || exit 0
     PR_NUMBER="${GH_PR:-?}"
+    MERGE_CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // ""')
     ;;
   *) exit 0 ;;
 esac
+
+# A gh merge must name the commit it expects to merge: `-f sha=$(git rev-parse HEAD)`.
+# GitHub refuses the merge (409) when the PR's head is not that commit, so a
+# push that failed, or never ran, fails the merge too instead of merging the
+# older head. (From NeoCompanion, 2026-12-16: a `git push ...; gh api ... merge`
+# line merged a PR without the commit whose push had just been refused.)
+# Bash only: the MCP merge tool is not checked for an equivalent field.
+if [ "$TOOL" = "Bash" ]; then
+  SHA_ARG=$(printf '%s' "$MERGE_CMD" | grep -oE '(-f|-F|--field|--raw-field)[[:space:]=]+["'"'"']?sha=[^[:space:]"'"'"']*' | head -1 | sed -E 's/.*sha=//')
+  WHY=""
+  if ! printf '%s' "$MERGE_CMD" | grep -Eq '(-f|-F|--field|--raw-field)[[:space:]=]+["'"'"']?sha='; then
+    WHY="it does not pin the commit to merge"
+  elif printf '%s' "$SHA_ARG" | grep -Eq '^[0-9a-fA-F]{7,40}$'; then
+    HEAD_SHA=$(git -C "$PRW_ROOT" rev-parse HEAD 2>/dev/null)
+    case "$HEAD_SHA" in
+      "$SHA_ARG"*) ;;
+      *) WHY="its pinned sha ($SHA_ARG) is not this branch's HEAD (${HEAD_SHA:0:12})" ;;
+    esac
+  fi
+  if [ -n "$WHY" ]; then
+    jq -n --arg pr "$PR_NUMBER" --arg why "$WHY" '{
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: ("Blocked: merging PR #" + $pr + ", but " + $why + ". Add -f sha=$(git rev-parse HEAD) to the merge call, so GitHub refuses the merge if that commit is not the PR'\''s head (a push that failed or never ran).")
+      }
+    }'
+    exit 0
+  fi
+fi
 
 # Fail open on network trouble: a convention, not a lock.
 git -C "$PRW_ROOT" fetch origin "$PRW_BASE" --quiet 2>/dev/null || exit 0
